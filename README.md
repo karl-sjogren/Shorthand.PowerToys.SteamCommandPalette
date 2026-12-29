@@ -1,0 +1,46 @@
+# Steam Games for Command Palette
+
+An extension for [PowerToys Command Palette](https://learn.microsoft.com/en-us/windows/powertoys/command-palette/overview)
+that lists your installed Steam games and launches them.
+
+Games are read from the local Steam installation, including additional library folders, so no
+Steam account or API key is needed. The most recently played games are listed first.
+
+## Requirements
+
+* Windows 10 2004 or later with PowerToys Command Palette and Steam installed.
+* The .NET SDK specified in `global.json`.
+* Developer Mode enabled in the Windows settings, to install the extension from source.
+
+## Installing from source
+
+```powershell
+dotnet build
+Add-AppxPackage -Register ./src/Shorthand.PowerToys.SteamCommandPalette.Extension/bin/x64/Debug/net11.0-windows10.0.26100.0/win-x64/AppxManifest.xml
+```
+
+Then run `Reload` (Reload Command Palette extensions) in Command Palette and open `Steam Games`.
+
+The extension runs from the build output, so the folder has to stay in place. Command Palette keeps
+the process running, which locks the files. Stop it before building again and reload afterwards:
+
+```powershell
+Stop-Process -Name Shorthand.PowerToys.SteamCommandPalette.Extension
+```
+
+To uninstall:
+
+```powershell
+Get-AppxPackage Shorthand.SteamCommandPalette | Remove-AppxPackage
+```
+
+## Project structure
+
+* `src/Shorthand.PowerToys.SteamCommandPalette.Core` finds and parses the Steam library files.
+* `src/Shorthand.PowerToys.SteamCommandPalette.Extension` contains the Command Palette integration and MSIX packaging.
+
+## Tests
+
+```powershell
+dotnet test
+```

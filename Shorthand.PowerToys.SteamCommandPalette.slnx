@@ -1,0 +1,15 @@
+<Solution>
+  <Folder Name="/benchmarks/">
+    <Project Path="benchmarks/Shorthand.PowerToys.SteamCommandPalette.Benchmarks/Shorthand.PowerToys.SteamCommandPalette.Benchmarks.csproj" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/Shorthand.PowerToys.SteamCommandPalette.Core/Shorthand.PowerToys.SteamCommandPalette.Core.csproj" />
+    <Project Path="src/Shorthand.PowerToys.SteamCommandPalette.Extension/Shorthand.PowerToys.SteamCommandPalette.Extension.csproj">
+      <Platform Project="x64" />
+    </Project>
+  </Folder>
+  <Folder Name="/test/">
+    <Project Path="test/Shorthand.PowerToys.SteamCommandPalette.Core.Tests/Shorthand.PowerToys.SteamCommandPalette.Core.Tests.csproj" />
+    <Project Path="test/Shorthand.PowerToys.SteamCommandPalette.TestHelpers/Shorthand.PowerToys.SteamCommandPalette.TestHelpers.csproj" />
+  </Folder>
+</Solution>

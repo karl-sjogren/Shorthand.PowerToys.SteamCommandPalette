@@ -1,0 +1,58 @@
+name: '[Dependabot NuGet] Build .NET'
+
+on:
+  push:
+    branches:
+      - 'dependabot/nuget/**'
+
+env:
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  DOTNET_NOLOGO: true
+  DOTNET_GENERATE_ASPNET_CERTIFICATE: false
+  NUGET_CERT_REVOCATION_MODE: offline
+
+jobs:
+
+  net-test:
+    name: .NET tests
+    runs-on: windows-latest
+
+    steps:
+    - name: Checkout sources
+      uses: actions/checkout@v7
+
+    - name: Install .NET
+      uses: actions/setup-dotnet@v6
+      with:
+        global-json-file: global.json
+
+    - name: Restore NuGet packages
+      run: dotnet restore --verbosity minimal
+
+    - name: Build .NET solution
+      run: dotnet build --configuration Release --no-restore
+
+    - name: Run .NET tests
+      run: dotnet test --no-build --configuration Release --no-progress
+
+  net-build:
+    name: .NET build
+    runs-on: windows-latest
+    needs: [ net-test ]
+
+    steps:
+    - name: Checkout sources
+      uses: actions/checkout@v7
+
+    - name: Install .NET
+      uses: actions/setup-dotnet@v6
+      with:
+        global-json-file: global.json
+
+    - name: Restore NuGet packages
+      run: dotnet restore --verbosity minimal
+
+    - name: Build MSIX package
+      run: dotnet build ./src/Shorthand.PowerToys.SteamCommandPalette.Extension --configuration Release -p:GenerateAppxPackageOnBuild=true -p:AppxPackageSigningEnabled=false -p:AppxPackageDir=${{ github.workspace }}/artifacts/
+      working-directory: ./

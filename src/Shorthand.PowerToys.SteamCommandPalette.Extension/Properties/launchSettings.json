@@ -1,0 +1,8 @@
+{
+  "profiles": {
+    "Shorthand.PowerToys.SteamCommandPalette.Extension (Package)": {
+      "commandName": "MsixPackage",
+      "doNotLaunchApp": true
+    }
+  }
+}
