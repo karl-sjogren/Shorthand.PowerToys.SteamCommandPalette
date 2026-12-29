@@ -8,15 +8,85 @@ on:
 permissions:
   contents: write
 
+env:
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  DOTNET_NOLOGO: true
+  DOTNET_GENERATE_ASPNET_CERTIFICATE: false
+  EXTENSION_PATH: src/Shorthand.PowerToys.SteamCommandPalette.Extension
+
 jobs:
   tagged-release:
     name: 'Create release'
 
-    runs-on: ubuntu-latest
+    runs-on: windows-latest
 
     steps:
+      - name: Checkout sources
+        uses: actions/checkout@v7
+
+      - name: Install .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      # MSIX versions have to be numeric with four parts, where the last one is reserved and should be zero.
+      - name: Set package version from tag
+        shell: pwsh
+        run: |
+          if($env:GITHUB_REF_NAME -notmatch '^v?(\d+\.\d+\.\d+)$') {
+            throw "The tag '$env:GITHUB_REF_NAME' is not a version like 1.2.3 or v1.2.3."
+          }
+
+          $version = $Matches[1]
+          $manifestPath = Join-Path $PWD $env:EXTENSION_PATH 'Package.appxmanifest'
+          $manifest = [xml](Get-Content $manifestPath -Raw)
+          $manifest.Package.Identity.Version = "$version.0"
+          $manifest.Save($manifestPath)
+          "VERSION=$version" >> $env:GITHUB_ENV
+
+      - name: Run .NET tests
+        run: dotnet test --configuration Release --no-progress
+
+      - name: Build MSIX packages
+        shell: pwsh
+        run: |
+          $bundleContentPath = New-Item -ItemType Directory -Force "$env:RUNNER_TEMP/bundle"
+
+          foreach($platform in 'x64', 'ARM64') {
+            dotnet build $env:EXTENSION_PATH `
+              --configuration Release `
+              -p:Platform=$platform `
+              -p:Version=$env:VERSION `
+              -p:GenerateAppxPackageOnBuild=true `
+              -p:AppxPackageDir="$env:RUNNER_TEMP/packages/" `
+              -p:AppxPackageSigningEnabled=false
+
+            if($LASTEXITCODE -ne 0) {
+              throw "Failed to build the $platform package."
+            }
+
+            Get-ChildItem "$env:RUNNER_TEMP/packages" -Recurse -Filter "*_$platform.msix" |
+              Copy-Item -Destination $bundleContentPath
+          }
+
+      # The bundle is not signed, that is done by the Microsoft Store after it has been certified.
+      - name: Create MSIX bundle
+        shell: pwsh
+        run: |
+          $makeAppx = Get-ChildItem "${env:ProgramFiles(x86)}/Windows Kits/10/bin/10.*/x64/makeappx.exe" | Select-Object -Last 1
+          New-Item -ItemType Directory -Force release | Out-Null
+
+          & $makeAppx bundle /o /bv "$env:VERSION.0" /d "$env:RUNNER_TEMP/bundle" /p "release/SteamCommandPalette-$env:VERSION.msixbundle"
+
+          if($LASTEXITCODE -ne 0) {
+            throw 'Failed to create the bundle.'
+          }
+
       - name: Create release
         uses: softprops/action-gh-release@v3
         with:
+          files: release/*.msixbundle
+          fail_on_unmatched_files: true
           generate_release_notes: true
           make_latest: true
