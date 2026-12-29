@@ -6,6 +6,14 @@ that lists your installed Steam games and launches them.
 Games are read from the local Steam installation, including additional library folders, so no
 Steam account or API key is needed. The most recently played games are listed first.
 
+Games can be found in two ways:
+
+* Open `Steam Games` to browse and filter all installed games, with artwork and details for the
+  selected game.
+* Type part of a name on the Command Palette start page. The five best matches are shown under
+  `Fallbacks`. To mix them with the other results, enable global results for each of the
+  `Steam game, match` fallbacks in the Command Palette settings for this extension.
+
 ## Requirements
 
 * Windows 10 2004 or later with PowerToys Command Palette and Steam installed.

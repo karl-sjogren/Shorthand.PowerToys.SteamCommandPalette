@@ -9,6 +9,7 @@ namespace Shorthand.PowerToys.SteamCommandPalette.Core.Services;
 public partial class SteamLibraryService : ISteamLibraryService {
     private const uint _steamworksRedistributablesAppId = 228980;
     private const int _fullyInstalledFlag = 4;
+    private static readonly string[] _artworkFileNames = ["library_header.jpg", "header.jpg", "library_hero.jpg"];
 
     private readonly ISteamLocator _steamLocator;
     private readonly IFileSystem _fileSystem;
@@ -75,21 +76,36 @@ public partial class SteamLibraryService : ISteamLibraryService {
             return null;
         }
 
-        return new SteamGame(appId, name, ParseLastPlayed(manifest.GetValue("LastPlayed")), FindIconPath(steamPath, appId));
+        _ = long.TryParse(manifest.GetValue("SizeOnDisk"), CultureInfo.InvariantCulture, out var sizeOnDisk);
+        var images = GetCachedImages(steamPath, appId);
+
+        return new SteamGame(appId, name, ParseLastPlayed(manifest.GetValue("LastPlayed")), sizeOnDisk, FindIconPath(images), FindArtworkPath(images));
     }
 
-    private string? FindIconPath(string steamPath, uint appId) {
+    private IFileInfo[] GetCachedImages(string steamPath, uint appId) {
         var cachePath = _fileSystem.Path.Combine(steamPath, "appcache", "librarycache", appId.ToString(CultureInfo.InvariantCulture));
         if(!_fileSystem.Directory.Exists(cachePath)) {
-            return null;
+            return [];
         }
 
-        // Icons are named after their hash, but so is some of the larger artwork. The icon is always the smallest one.
+        // Newer artwork is stored in subdirectories named after its hash.
         return _fileSystem.DirectoryInfo
             .New(cachePath)
-            .GetFiles("*.jpg")
+            .GetFiles("*.jpg", SearchOption.AllDirectories);
+    }
+
+    private static string? FindIconPath(IFileInfo[] images) {
+        // Icons are named after their hash, but so is some of the larger artwork. The icon is always the smallest one.
+        return images
             .Where(file => HashedFileNameRegex().IsMatch(file.Name))
             .MinBy(file => file.Length)
+            ?.FullName;
+    }
+
+    private static string? FindArtworkPath(IFileInfo[] images) {
+        return _artworkFileNames
+            .Select(fileName => images.FirstOrDefault(file => file.Name.Equals(fileName, StringComparison.OrdinalIgnoreCase)))
+            .FirstOrDefault(file => file is not null)
             ?.FullName;
     }
 

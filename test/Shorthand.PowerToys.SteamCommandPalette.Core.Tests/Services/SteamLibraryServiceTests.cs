@@ -53,7 +53,9 @@ public class SteamLibraryServiceTests {
         game.AppId.ShouldBe(105600u);
         game.LaunchUrl.ShouldBe("steam://rungameid/105600");
         game.LastPlayed.ShouldBeNull();
+        game.SizeOnDisk.ShouldBe(1024);
         game.IconPath.ShouldBeNull();
+        game.ArtworkPath.ShouldBeNull();
     }
 
     [Fact]
@@ -130,6 +132,24 @@ public class SteamLibraryServiceTests {
         result.ShouldHaveSingleItem().IconPath.ShouldNotBeNull().ShouldEndWith(_iconName);
     }
 
+    [Theory]
+    [InlineData("header.jpg", "library_hero.jpg", "header.jpg")]
+    [InlineData("header.jpg", @"5a63944159e3d0bf21246b87faaaf87bed08ce36\library_header.jpg", "library_header.jpg")]
+    [InlineData("library_600x900.jpg", "library_hero.jpg", "library_hero.jpg")]
+    public void GetInstalledGames_WithCachedArtwork_ReturnsPreferredArtwork(string firstFile, string secondFile, string expected) {
+        // Arrange
+        var cachePath = @"C:\Steam\appcache\librarycache\105600";
+        AddManifest(@"C:\Steam", 105600, "Terraria");
+        _fileSystem.AddFile($@"{cachePath}\{firstFile}", new MockFileData("first"));
+        _fileSystem.AddFile($@"{cachePath}\{secondFile}", new MockFileData("second"));
+
+        // Act
+        var result = CreateService().GetInstalledGames();
+
+        // Assert
+        result.ShouldHaveSingleItem().ArtworkPath.ShouldNotBeNull().ShouldEndWith($@"\{expected}");
+    }
+
     private SteamLibraryService CreateService() {
         return new SteamLibraryService(_steamLocator, _fileSystem);
     }
@@ -152,6 +172,7 @@ public class SteamLibraryServiceTests {
                 "name"          "{{name}}"
                 "StateFlags"    "{{stateFlags}}"
                 "LastPlayed"    "{{lastPlayed}}"
+                "SizeOnDisk"    "1024"
             }
             """));
     }

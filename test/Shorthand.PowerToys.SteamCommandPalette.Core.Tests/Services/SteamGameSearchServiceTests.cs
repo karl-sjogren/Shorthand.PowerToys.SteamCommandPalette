@@ -92,7 +92,7 @@ public class SteamGameSearchServiceTests {
     }
 
     private void SetGames(params string[] names) {
-        SteamGame[] games = [.. names.Select((name, index) => new SteamGame((uint)index + 1, name, null, null))];
+        SteamGame[] games = [.. names.Select((name, index) => new SteamGame((uint)index + 1, name, null, 0, null, null))];
         A.CallTo(() => _steamLibraryService.GetInstalledGames()).Returns(games);
     }
 }

@@ -17,6 +17,7 @@ internal sealed partial class SteamGamesPage : ListPage {
         Title = "Steam Games";
         Icon = Icons.GameController;
         PlaceholderText = "Search installed games";
+        ShowDetails = true;
         EmptyContent = new CommandItem(new NoOpCommand()) {
             Title = "No installed Steam games found",
             Icon = Icons.GameController
@@ -30,7 +31,8 @@ internal sealed partial class SteamGamesPage : ListPage {
     private static ListItem CreateListItem(SteamGame game) {
         return new ListItem(new LaunchGameCommand(game)) {
             Title = game.Name,
-            Icon = Icons.ForGame(game)
+            Icon = Icons.ForGame(game),
+            Details = new SteamGameDetails(game)
         };
     }
 }
