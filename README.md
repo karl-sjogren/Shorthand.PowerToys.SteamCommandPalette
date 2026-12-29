@@ -1,4 +1,4 @@
-# Steam Games for Command Palette
+# Shorthand Steam Games for Command Palette
 
 An extension for [PowerToys Command Palette](https://learn.microsoft.com/en-us/windows/powertoys/command-palette/overview)
 that lists your installed Steam games and launches them.
@@ -14,13 +14,17 @@ Games can be found in two ways:
   `Fallbacks`. To mix them with the other results, enable global results for each of the
   `Steam game, match` fallbacks in the Command Palette settings for this extension.
 
-## Requirements
+## Installing
 
-* Windows 10 2004 or later with PowerToys Command Palette and Steam installed.
-* The .NET SDK specified in `global.json`.
-* Developer Mode enabled in the Windows settings, to install the extension from source.
+Requires Windows 10 2004 or later with PowerToys Command Palette and Steam installed.
+
+Install `Shorthand Steam Games for Command Palette` from the Microsoft Store, and run `Reload` (Reload Command Palette
+extensions) in Command Palette.
 
 ## Installing from source
+
+Requires the .NET SDK specified in `global.json` and Developer Mode enabled in the Windows settings. A version
+installed from the Microsoft Store has to be uninstalled first, and the other way around.
 
 ```powershell
 dotnet build
@@ -39,7 +43,7 @@ Stop-Process -Name Shorthand.PowerToys.SteamCommandPalette.Extension
 To uninstall:
 
 ```powershell
-Get-AppxPackage Shorthand.SteamCommandPalette | Remove-AppxPackage
+Get-AppxPackage Karl-JohanSjgren.ShorthandSteamGamesforCommandPale | Remove-AppxPackage
 ```
 
 ## Project structure
@@ -52,3 +56,7 @@ Get-AppxPackage Shorthand.SteamCommandPalette | Remove-AppxPackage
 ```powershell
 dotnet test
 ```
+
+## Releasing
+
+See [docs/releasing.md](docs/releasing.md).
